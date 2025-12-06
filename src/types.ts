@@ -1,6 +1,7 @@
 export interface Payment {
   id: string;
   user_id: string;
+  mortgage_id: string | null;
   payment_date: string;
   amount: number;
   principal: number | null;

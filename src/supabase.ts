@@ -101,11 +101,17 @@ export function getClient(): SupabaseClient {
   return supabaseClient;
 }
 
-export async function fetchPayments(): Promise<Payment[]> {
-  const { data, error } = await supabaseClient
+export async function fetchPayments(mortgageId?: string): Promise<Payment[]> {
+  let query = supabaseClient
     .from('payments')
     .select('*')
     .order('payment_date', { ascending: false });
+
+  if (mortgageId) {
+    query = query.eq('mortgage_id', mortgageId);
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     throw error;

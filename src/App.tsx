@@ -79,10 +79,10 @@ export default function App() {
 
   const mortgage = mortgages.find((m) => m.id === selectedMortgageId) ?? null;
 
-  const loadPayments = useCallback(async () => {
+  const loadPayments = useCallback(async (mortgageId?: string) => {
     setIsLoadingPayments(true);
     try {
-      const data = await fetchPayments();
+      const data = await fetchPayments(mortgageId);
       setPayments(data);
     } catch (err) {
       const message =
@@ -136,17 +136,19 @@ export default function App() {
     }
   }, []);
 
-  // Load mortgage details when selected mortgage changes
+  // Load mortgage details and payments when selected mortgage changes
   useEffect(() => {
     if (selectedMortgageId) {
       loadMortgageDetails(selectedMortgageId);
+      loadPayments(selectedMortgageId);
     } else {
       setConditions([]);
       setBonifications([]);
       setShares([]);
       setAmortizationRequests([]);
+      setPayments([]);
     }
-  }, [selectedMortgageId, loadMortgageDetails]);
+  }, [selectedMortgageId, loadMortgageDetails, loadPayments]);
 
   useEffect(() => {
     const checkUser = async () => {
@@ -155,7 +157,7 @@ export default function App() {
         if (user) {
           setSection('app');
           setUserEmail(user.email ?? null);
-          await Promise.all([loadPayments(), loadMortgages()]);
+          await loadMortgages();
         } else {
           setSection('auth');
         }
@@ -170,7 +172,7 @@ export default function App() {
       if (authUser) {
         setSection('app');
         setUserEmail(authUser.email ?? null);
-        await Promise.all([loadPayments(), loadMortgages()]);
+        await loadMortgages();
       } else {
         setSection('auth');
         setUserEmail(null);
@@ -185,7 +187,7 @@ export default function App() {
     });
 
     return unsubscribe;
-  }, [loadPayments, loadMortgages]);
+  }, [loadMortgages]);
 
   const handleLogin = async (email: string, password: string) => {
     setIsLoading(true);
@@ -221,7 +223,9 @@ export default function App() {
     try {
       await insertPayment(payment);
       toast.success(t.toast.paymentAdded);
-      await loadPayments();
+      if (selectedMortgageId) {
+        await loadPayments(selectedMortgageId);
+      }
     } catch (err) {
       const message =
         err instanceof Error ? err.message : t.common.unknownError;
@@ -233,7 +237,9 @@ export default function App() {
     try {
       await removePayment(id);
       toast.success(t.toast.paymentDeleted);
-      await loadPayments();
+      if (selectedMortgageId) {
+        await loadPayments(selectedMortgageId);
+      }
     } catch (err) {
       const message =
         err instanceof Error ? err.message : t.common.unknownError;
@@ -396,6 +402,7 @@ export default function App() {
 
             <TabsContent value="payments" className="space-y-6">
               <PaymentForm
+                mortgageId={selectedMortgageId}
                 onAddPayment={handleAddPayment}
                 suggestedAmount={
                   mortgage

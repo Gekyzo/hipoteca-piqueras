@@ -21,6 +21,7 @@ INSERT INTO payment_methods (name, description) VALUES
 CREATE TABLE payments (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID REFERENCES auth.users(id) NOT NULL,                              -- Usuario propietario del registro
+  mortgage_id UUID REFERENCES mortgages(id) ON DELETE CASCADE,                  -- Hipoteca a la que pertenece el pago
   payment_date DATE NOT NULL,                                                   -- Fecha del pago
   amount DECIMAL(12, 2) NOT NULL,                                               -- Monto total del pago
   principal DECIMAL(12, 2),                                                     -- Parte del pago destinada al capital
@@ -59,6 +60,11 @@ CREATE POLICY "Users can delete own payments" ON payments
 
 -- Optional: Index for faster queries by date
 CREATE INDEX idx_payments_date ON payments(payment_date DESC);
+CREATE INDEX idx_payments_mortgage_id ON payments(mortgage_id);
+
+-- Migration: Add mortgage_id column to existing payments table
+-- ALTER TABLE payments ADD COLUMN mortgage_id UUID REFERENCES mortgages(id) ON DELETE CASCADE;
+-- CREATE INDEX idx_payments_mortgage_id ON payments(mortgage_id);
 
 -- Tabla de hipotecas
 CREATE TABLE mortgages (

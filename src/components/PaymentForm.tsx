@@ -14,6 +14,7 @@ import { t } from '@/i18n';
 import type { PaymentInsert } from '@/types';
 
 interface PaymentFormProps {
+  mortgageId: string | null;
   onAddPayment: (payment: PaymentInsert) => Promise<void>;
   suggestedAmount?: number;
   isLoading?: boolean;
@@ -31,6 +32,7 @@ function getTodayDate(): string {
 }
 
 export function PaymentForm({
+  mortgageId,
   onAddPayment,
   suggestedAmount,
   isLoading = false,
@@ -56,6 +58,7 @@ export function PaymentForm({
     }
 
     const payment: PaymentInsert = {
+      mortgage_id: mortgageId,
       payment_date: paymentDate,
       amount: amountNum,
       principal: null,
